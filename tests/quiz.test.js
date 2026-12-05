@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carregarBanco, validarPergunta, montarQuiz } from "../src/quiz.js";
+import { carregarBanco, validarPergunta, montarQuiz, corrigir } from "../src/quiz.js";
 
 const valida = {
   id: "t-01",
@@ -38,4 +38,10 @@ test("montarQuiz devolve a quantidade pedida e não manda a resposta para o nave
     assert.equal("correta" in p, false);
     assert.equal("explicacao" in p, false);
   }
+});
+
+test("corrigir recusa envio vazio e pergunta que não existe no banco", () => {
+  const banco = carregarBanco();
+  assert.throws(() => corrigir(banco, {}), /nenhuma resposta/);
+  assert.throws(() => corrigir(banco, { "nao-existe": 0 }), /pergunta desconhecida: nao-existe/);
 });

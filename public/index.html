@@ -7,31 +7,51 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
     .pergunta { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .certo { border-color: #2e7d32; background: #f1f8f1; }
+    .errado { border-color: #c62828; background: #fdf1f1; }
     label { display: block; margin: .25rem 0; cursor: pointer; }
-    button { padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+    button, select { padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+    #nota { font-size: 1.25rem; font-weight: bold; }
   </style>
 </head>
 <body>
   <h1>Quiz PDA</h1>
   <p>Revise os temas da Especialização em IA com perguntas rápidas.</p>
+  <select id="tema"><option value="">Todos os temas</option></select>
   <button id="novo">Novo quiz</button>
   <form id="quiz"></form>
+  <button id="enviar" hidden>Corrigir</button>
+  <p id="nota"></p>
 
   <script>
-    const form = document.getElementById("quiz");
+    const $ = (id) => document.getElementById(id);
+    const form = $("quiz");
 
-    function el(tag, texto) {
+    function el(tag, texto, classe) {
       const e = document.createElement(tag);
       if (texto) e.textContent = texto; // textContent: nunca interpreta HTML vindo do banco
+      if (classe) e.className = classe;
       return e;
     }
 
+    async function carregarTemas() {
+      for (const t of await (await fetch("/api/temas")).json()) {
+        const op = el("option", t);
+        op.value = t;
+        $("tema").append(op);
+      }
+    }
+
     async function novoQuiz() {
-      const perguntas = await (await fetch("/api/quiz?quantidade=5")).json();
+      const tema = $("tema").value;
+      const qtd = tema ? 2 : 5;
+      const resp = await fetch(`/api/quiz?quantidade=${qtd}&tema=${encodeURIComponent(tema)}`);
+      const perguntas = await resp.json();
       form.replaceChildren();
+      $("nota").textContent = "";
       perguntas.forEach((p, i) => {
-        const caixa = el("div");
-        caixa.className = "pergunta";
+        const caixa = el("div", "", "pergunta");
+        caixa.dataset.id = p.id;
         caixa.append(el("strong", `${i + 1}. ${p.enunciado}`));
         p.alternativas.forEach((alt, j) => {
           const label = el("label");
@@ -44,10 +64,33 @@
         });
         form.append(caixa);
       });
+      $("enviar").hidden = perguntas.length === 0;
     }
 
-    document.getElementById("novo").addEventListener("click", novoQuiz);
-    novoQuiz();
+    async function enviar() {
+      const respostas = {};
+      for (const caixa of form.querySelectorAll(".pergunta")) {
+        const marcada = caixa.querySelector("input:checked");
+        if (marcada) respostas[caixa.dataset.id] = Number(marcada.value);
+      }
+      if (Object.keys(respostas).length === 0) return ($("nota").textContent = "Marque pelo menos uma resposta.");
+      const r = await (await fetch("/api/corrigir", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ respostas }),
+      })).json();
+      $("nota").textContent = `Nota: ${r.nota} (${r.acertos} de ${r.total})`;
+      for (const d of r.detalhes) {
+        const caixa = form.querySelector(`[data-id="${CSS.escape(d.id)}"]`);
+        caixa.classList.add(d.acertou ? "certo" : "errado");
+        caixa.append(el("p", (d.acertou ? "Acertou. " : "Errou. ") + d.explicacao));
+      }
+      $("enviar").hidden = true;
+    }
+
+    $("novo").addEventListener("click", novoQuiz);
+    $("enviar").addEventListener("click", enviar);
+    carregarTemas().then(novoQuiz);
   </script>
 </body>
 </html>

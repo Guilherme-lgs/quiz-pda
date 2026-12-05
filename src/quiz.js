@@ -90,6 +90,7 @@ export function montarQuiz(banco, { tema, quantidade = 5, sortear = embaralhar }
  * @param {Record<string, number>} respostas - { idDaPergunta: índiceEscolhido }
  */
 export function corrigir(banco, respostas) {
+  if (Object.keys(respostas).length === 0) throw new Error("nenhuma resposta enviada");
   const porId = new Map(banco.map((q) => [q.id, q]));
   const detalhes = Object.entries(respostas).map(([id, escolhida]) => {
     const p = porId.get(id);
