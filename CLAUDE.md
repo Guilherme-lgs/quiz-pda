@@ -17,7 +17,8 @@ revisarem o conteúdo em poucos minutos.
 
 - Instalar: `npm install`
 - Rodar: `npm start` (abre em http://localhost:3000)
-- Testar: `npm test`
+- Testar: `npm test` (mede cobertura e falha abaixo de 80% das linhas)
+- Conferir tudo antes de commitar: `npm run verify` (lint + typecheck + build + test)
 
 ## Regras
 
