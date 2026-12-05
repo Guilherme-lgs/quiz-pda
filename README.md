@@ -48,4 +48,5 @@ CLAUDE.md             instruções para o agente (Claude Code)
 | 3 | Skill `nova-pergunta-quiz` com progressive disclosure | [semana-03.md](docs/entregas/semana-03.md) |
 | 4 | MCP server `quiz-pda` + red team de prompt injection | [semana-04/](docs/entregas/semana-04/README.md) |
 | 8 | CI com 5 sensores, cobertura mínima, BDD em red/green | [semana-08/](docs/entregas/semana-08/README.md) |
+| 9 | Revisão do PR `feat/tutor-ia`: humano antes, 2 subagentes depois | [semana-09/](docs/entregas/semana-09/README.md) |
 | 11 | Tutor com streaming + tool, gerador com structured output, evals, Render | [semana-11/](docs/entregas/semana-11/README.md) |
