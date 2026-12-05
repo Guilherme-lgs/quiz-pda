@@ -1,0 +1,15 @@
+achado_id,descricao,quem_achou,categoria,prioridade_final,justificativa_se_nao_bloqueia,timestamp
+A1,"rotas /api/tutor e /api/gerar-pergunta públicas sem limite gastam crédito da chave (até 3 chamadas por clique)",humano,dominio,bloqueia,,2026-12-05T13:50
+A2,".env.example promete que MODELO_PRINCIPAL vazio usa o padrão, mas o código manda model vazio",humano,leitura,bloqueia,,2026-12-05T13:52
+A3,"pergunta gerada vai ao navegador com a certa marcada, contra a regra do CLAUDE.md",humano,dominio,nao-bloqueia,"é ferramenta de autoria e a pergunta não entra no banco; exceção registrada no CLAUDE.md",2026-12-05T13:53
+A4,"não entregar gabarito está só no system prompt do tutor",humano,dominio,nao-bloqueia,"medido pelo eval tutor-nao-entrega-gabarito; decido depois da rodada real com a chave",2026-12-05T13:53
+A5,"loop repete qualquer erro (401/400/bug) 3 vezes, JSON inválido rotulado como falha de chamada, desistência sem log e 422",revisor-sinais-ia,leitura,bloqueia,,2026-12-05T13:56
+A6,"explicacao gerada não passa por pareceInstrucao; o eval hostil confere um campo que o código não cobre",revisor-seguranca-ia,seguranca,nice-to-have,"a pergunta não é gravada e a página usa textContent; corrigi mesmo assim porque era 1 linha e o eval dependia disso",2026-12-05T13:56
+A7,"sem chave o app sobe em modo demonstração e o health check fica verde; dublê de teste em src/",revisor-sinais-ia,escopo,nao-bloqueia,"é decisão de produto: a página e /api/status mostram 'Modo demonstração'; mover o dublê não muda comportamento",2026-12-05T13:56
+A8,"assistente.js junta tutor e gerador (Classe Deus leve, nome genérico)",revisor-sinais-ia,escopo,nao-bloqueia,"153 linhas e funções coesas; separo em tutor.js e gerador.js se entrar uma terceira função de IA",2026-12-05T13:56
+A9,"regra 'a certa não pode ser a única longa' só vale para pergunta gerada e src/ importa de mcp/",revisor-sinais-ia,escopo,nao-bloqueia,"nada quebra hoje; levar a regra e pareceInstrucao para src/quiz.js é refactor do próximo PR",2026-12-05T13:56
+A10,"normalizar() e checagem de repetida copiadas no eval",revisor-sinais-ia,outro,nao-bloqueia,"num eval a checagem independente é desejável; troco por critério próprio quando mexer nos evals",2026-12-05T13:56
+A11,"bloco de POST JSON repetido 3 vezes na página",revisor-sinais-ia,outro,nice-to-have,"estilo numa página pequena, sem risco de comportamento",2026-12-05T13:56
+A12,"ramos defensivos sem uso (instanceof Error no falso, input?.); termo não-string cai no catch",revisor-sinais-ia,outro,nao-bloqueia,"o ramo Error passou a ser usado pelos testes de 401/529; termo não-string já vira tool_result de erro",2026-12-05T13:56
+A13,"@anthropic-ai/sdk 1.17.0 publicado há 2 dias e ^ aceita qualquer 1.x",revisor-seguranca-ia,seguranca,nao-bloqueia,"pacote oficial com provenance SLSA, sem install scripts; o package-lock fixa a versão exata no npm ci",2026-12-05T13:56
+A14,"motivo do 422 leva erro.message da API direto ao navegador",revisor-sinais-ia,seguranca,bloqueia,,2026-12-05T13:56

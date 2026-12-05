@@ -35,3 +35,6 @@ revisarem o conteúdo em poucos minutos.
 - Mudanças pequenas, uma tarefa por vez, com commit pequeno.
 - Explique o que mudou em português, em poucas linhas.
 - Se não tiver certeza sobre uma API ou lib, diga em vez de inventar.
+- Exceção à regra acima: o gerador de perguntas (`/api/gerar-pergunta`) é ferramenta de
+  autoria e mostra a certa de propósito; a pergunta gerada não entra no banco sozinha.
+- Rotas que chamam a API da Anthropic passam pelo limite de `src/limite.js`. Não remova.

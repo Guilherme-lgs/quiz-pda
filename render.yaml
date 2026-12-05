@@ -1,0 +1,16 @@
+# Deploy no Render (Blueprint). No painel: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: quiz-pda
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ANTHROPIC_API_KEY
+        sync: false # o Render pede o valor no painel; ele nunca fica no código
+      - key: MODELO_PRINCIPAL
+        value: claude-sonnet-5-5

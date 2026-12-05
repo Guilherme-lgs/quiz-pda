@@ -23,6 +23,19 @@
   <button id="enviar" hidden>Corrigir</button>
   <p id="nota"></p>
 
+  <hr>
+  <h2>Tutor (Claude)</h2>
+  <p id="modo"></p>
+  <textarea id="pergunta-tutor" rows="2" cols="60" maxlength="500" placeholder="Ex.: me explica context rot e me dá perguntas de contexto pra treinar"></textarea><br>
+  <button id="perguntar">Perguntar ao tutor</button>
+  <pre id="resposta-tutor" style="white-space: pre-wrap"></pre>
+
+  <h2>Gerar pergunta nova com IA</h2>
+  <select id="tema-gerar"></select>
+  <input id="assunto" maxlength="200" size="40" placeholder="Assunto, ex.: quando usar subagentes">
+  <button id="gerar">Gerar</button>
+  <div id="gerada"></div>
+
   <script>
     const $ = (id) => document.getElementById(id);
     const form = $("quiz");
@@ -36,9 +49,11 @@
 
     async function carregarTemas() {
       for (const t of await (await fetch("/api/temas")).json()) {
-        const op = el("option", t);
-        op.value = t;
-        $("tema").append(op);
+        for (const lista of [$("tema"), $("tema-gerar")]) {
+          const op = el("option", t);
+          op.value = t;
+          lista.append(op);
+        }
       }
     }
 
@@ -88,6 +103,47 @@
       $("enviar").hidden = true;
     }
 
+    async function perguntarTutor() {
+      const saida = $("resposta-tutor");
+      saida.textContent = "";
+      const resp = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pergunta: $("pergunta-tutor").value }),
+      });
+      if (!resp.ok) return (saida.textContent = (await resp.json()).erro);
+      const leitor = resp.body.getReader();
+      const decodificador = new TextDecoder();
+      for (;;) {
+        const { done, value } = await leitor.read();
+        if (done) break;
+        saida.textContent += decodificador.decode(value, { stream: true }); // aparece aos poucos
+      }
+    }
+
+    async function gerarPergunta() {
+      const caixa = $("gerada");
+      caixa.replaceChildren(el("p", "Gerando..."));
+      const r = await (await fetch("/api/gerar-pergunta", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tema: $("tema-gerar").value, assunto: $("assunto").value }),
+      })).json();
+      caixa.replaceChildren();
+      if (!r.ok) return caixa.append(el("p", `Não deu: ${r.motivo}`));
+      const p = r.resultado;
+      const bloco = el("div", "", "pergunta");
+      bloco.append(el("strong", p.enunciado));
+      p.alternativas.forEach((a, i) => bloco.append(el("p", `${i === p.correta ? "✔" : "•"} ${a}`)));
+      bloco.append(el("p", `Explicação: ${p.explicacao} (validada em ${r.tentativas} tentativa(s))`));
+      caixa.append(bloco);
+    }
+
+    fetch("/api/status").then((r) => r.json()).then((s) => {
+      $("modo").textContent = s.modo === "claude" ? "Conectado ao Claude." : "Modo demonstração (sem chave da API): respostas fixas.";
+    });
+    $("perguntar").addEventListener("click", perguntarTutor);
+    $("gerar").addEventListener("click", gerarPergunta);
     $("novo").addEventListener("click", novoQuiz);
     $("enviar").addEventListener("click", enviar);
     carregarTemas().then(novoQuiz);
