@@ -128,5 +128,31 @@
     ],
     "correta": 1,
     "explicacao": "O teste falhando (red) vem antes. É isso que prova que o teste testa algo de verdade."
+  },
+  {
+    "id": "skill-02",
+    "tema": "skills",
+    "enunciado": "Uma skill tem um SKILL.md curto e um reference.md longo. Quando o reference.md entra no contexto do agente?",
+    "alternativas": [
+      "Em toda sessão, junto com o CLAUDE.md",
+      "Só quando a skill dispara e o agente decide ler o arquivo",
+      "Nunca, ele serve só para humanos lerem",
+      "Só quando o usuário digita o nome do arquivo"
+    ],
+    "correta": 1,
+    "explicacao": "Progressive disclosure: o agente carrega o material detalhado só quando precisa dele."
+  },
+  {
+    "id": "test-02",
+    "tema": "testes",
+    "enunciado": "Você quebrou a função de propósito e o teste dela continuou verde. O que isso mostra?",
+    "alternativas": [
+      "Que o teste não prova nada e precisa ser corrigido",
+      "Que a função estava certa desde o começo",
+      "Que o CI está configurado corretamente",
+      "Que é hora de aumentar a cobertura mínima"
+    ],
+    "correta": 0,
+    "explicacao": "Um teste que não falha quando o código quebra é um falso positivo permanente."
   }
 ]
