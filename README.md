@@ -38,3 +38,4 @@ CLAUDE.md             instruções para o agente (Claude Code)
 | Semana | O que foi feito | Explicação |
 |---|---|---|
 | 2 | Esqueleto, `CLAUDE.md`, prompt específico | [semana-02.md](docs/entregas/semana-02.md) |
+| 3 | Skill `nova-pergunta-quiz` com progressive disclosure | [semana-03.md](docs/entregas/semana-03.md) |
