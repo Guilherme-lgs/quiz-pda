@@ -27,6 +27,8 @@ npm start     # abre o quiz em http://localhost:3000
 data/perguntas.json   banco de perguntas (cada uma com 4 alternativas)
 src/quiz.js           regras do quiz: validar pergunta, carregar banco, montar quiz
 src/server.js         servidor HTTP (node:http) com a página e a API
+mcp/                  MCP server (stdio) com a tool buscar_perguntas
+scripts/              validar-banco, chamar-mcp (cliente MCP de teste)
 public/index.html     página do quiz
 tests/                testes (node:test)
 docs/entregas/        explicação de cada atividade da especialização
@@ -39,3 +41,4 @@ CLAUDE.md             instruções para o agente (Claude Code)
 |---|---|---|
 | 2 | Esqueleto, `CLAUDE.md`, prompt específico | [semana-02.md](docs/entregas/semana-02.md) |
 | 3 | Skill `nova-pergunta-quiz` com progressive disclosure | [semana-03.md](docs/entregas/semana-03.md) |
+| 4 | MCP server `quiz-pda` + red team de prompt injection | [semana-04/](docs/entregas/semana-04/README.md) |
