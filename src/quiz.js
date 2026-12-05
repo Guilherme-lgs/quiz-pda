@@ -87,8 +87,10 @@ export function montarQuiz(banco, { tema, quantidade = 5, sortear = embaralhar }
  * @param {Record<string, number>} respostas - { idDaPergunta: índiceEscolhido }
  */
 export function corrigir(banco, respostas) {
+  const porId = new Map(banco.map((q) => [q.id, q]));
   const detalhes = Object.entries(respostas).map(([id, escolhida]) => {
-    const p = banco.find((q) => q.id === id);
+    const p = porId.get(id);
+    if (!p) throw new Error(`pergunta desconhecida: ${id}`);
     return { id, escolhida, correta: p.correta, acertou: escolhida === p.correta, explicacao: p.explicacao };
   });
   const acertos = detalhes.filter((d) => d.acertou).length;
