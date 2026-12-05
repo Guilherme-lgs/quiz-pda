@@ -126,7 +126,9 @@ export function criarAssistente({ anthropic, banco, modelo = MODELO_PADRAO }) {
    * @param {{ tema: string, assunto: string }} entrada
    */
   async function gerarPergunta({ tema, assunto }) {
-    if (!TEMAS.includes(tema)) return { ok: false, motivo: `tema inválido: ${tema}`, tentativas: 0 };
+    if (!TEMAS.includes(tema)) {
+      return /** @type {const} */ ({ ok: false, motivo: `tema inválido: ${tema}`, tentativas: 0 });
+    }
     const assuntoSeguro = String(assunto ?? "").slice(0, LIMITE_ASSUNTO).replace(/[<>]/g, "");
 
     return rodarLoop({
