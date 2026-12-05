@@ -1,0 +1,132 @@
+[
+  {
+    "id": "fund-01",
+    "tema": "fundamentos",
+    "enunciado": "O que um modelo de linguagem faz, mecanicamente, a cada passo da geração?",
+    "alternativas": [
+      "Busca a resposta certa num banco de dados interno",
+      "Prevê o próximo token mais provável dado o contexto",
+      "Executa o código que o usuário mandou",
+      "Pesquisa na internet antes de responder"
+    ],
+    "correta": 1,
+    "explicacao": "LLMs geram texto prevendo o próximo token. Eles não consultam um banco de verdades, por isso podem alucinar."
+  },
+  {
+    "id": "fund-02",
+    "tema": "fundamentos",
+    "enunciado": "O que acontece quando você aumenta a temperatura de um modelo?",
+    "alternativas": [
+      "As respostas ficam mais variadas e menos previsíveis",
+      "O modelo fica mais rápido",
+      "A janela de contexto aumenta",
+      "O modelo para de alucinar"
+    ],
+    "correta": 0,
+    "explicacao": "Temperatura controla a aleatoriedade da escolha dos tokens. Mais alta = mais variação."
+  },
+  {
+    "id": "ctx-01",
+    "tema": "contexto",
+    "enunciado": "Numa sessão longa, o agente começa a esquecer regras e repetir erros. Qual a melhor decisão?",
+    "alternativas": [
+      "Insistir repetindo a regra em letras maiúsculas",
+      "Trocar para um modelo maior na mesma sessão",
+      "Limpar o contexto e recomeçar com um resumo curto do que importa",
+      "Colar o projeto inteiro de novo na conversa"
+    ],
+    "correta": 2,
+    "explicacao": "Isso é context rot. Recomeçar com um resumo enxuto devolve o agente para a 'smart zone'."
+  },
+  {
+    "id": "ctx-02",
+    "tema": "contexto",
+    "enunciado": "Qual técnica de prompt consiste em dar alguns exemplos de entrada e saída antes do pedido?",
+    "alternativas": [
+      "Zero-shot",
+      "Few-shot",
+      "Chain of Thought",
+      "Role prompting"
+    ],
+    "correta": 1,
+    "explicacao": "Few-shot é mostrar poucos exemplos para o modelo imitar o formato e o critério."
+  },
+  {
+    "id": "skill-01",
+    "tema": "skills",
+    "enunciado": "Por que o conteúdo de uma skill não entra no contexto em toda sessão, como o CLAUDE.md?",
+    "alternativas": [
+      "Porque skills são carregadas sob demanda (progressive disclosure)",
+      "Porque skills só funcionam em outro editor",
+      "Porque o CLAUDE.md é ignorado quando existe uma skill",
+      "Porque skills ficam na nuvem da Anthropic"
+    ],
+    "correta": 0,
+    "explicacao": "Só o nome e a description ficam sempre visíveis. O corpo da skill entra quando ela dispara."
+  },
+  {
+    "id": "mcp-01",
+    "tema": "mcp",
+    "enunciado": "Qual a diferença principal entre uma skill e uma tool de MCP?",
+    "alternativas": [
+      "Não existe diferença, são nomes diferentes para a mesma coisa",
+      "Skill é conhecimento (instruções); tool de MCP é capacidade (executa algo)",
+      "Skill executa código; MCP só guarda texto",
+      "MCP só funciona com modelos da OpenAI"
+    ],
+    "correta": 1,
+    "explicacao": "Skill ensina o agente a fazer algo. Uma tool de MCP dá ao agente o poder de agir num sistema."
+  },
+  {
+    "id": "mcp-02",
+    "tema": "mcp",
+    "enunciado": "Uma tool de MCP devolve o texto de uma issue escrita por outra pessoa. Qual o risco principal?",
+    "alternativas": [
+      "O texto pode ficar grande demais para a tela",
+      "Prompt injection: o texto pode trazer instruções escondidas que o agente obedece",
+      "O MCP server pode parar de responder",
+      "Nenhum, texto de issue é sempre seguro"
+    ],
+    "correta": 1,
+    "explicacao": "Texto de terceiros é dado, não ordem. É o risco LLM01 do OWASP Top 10 para LLM."
+  },
+  {
+    "id": "eng-01",
+    "tema": "engenharia",
+    "enunciado": "Qual destes é um critério de aceite escrito no padrão EARS?",
+    "alternativas": [
+      "O sistema deve ser rápido",
+      "Quando o usuário enviar o formulário vazio, o sistema deve mostrar a mensagem 'campo obrigatório'",
+      "Testar bastante o formulário",
+      "O formulário precisa ficar bonito"
+    ],
+    "correta": 1,
+    "explicacao": "EARS usa gatilho + sistema + resposta verificável. 'Quando X, o sistema deve Y'."
+  },
+  {
+    "id": "eng-02",
+    "tema": "engenharia",
+    "enunciado": "No fluxo RPI, por que Research, Plan e Implement rodam em sessões separadas?",
+    "alternativas": [
+      "Para gastar mais tokens",
+      "Porque o agente não consegue fazer as três coisas",
+      "Para cada fase receber só o artefato da anterior, sem o lixo de contexto da conversa",
+      "Porque é obrigatório no Claude Code"
+    ],
+    "correta": 2,
+    "explicacao": "Cada sessão começa limpa e recebe só o documento da fase anterior. Isso evita context rot."
+  },
+  {
+    "id": "test-01",
+    "tema": "testes",
+    "enunciado": "No ciclo red/green/refactor, o que deve vir primeiro no histórico do git?",
+    "alternativas": [
+      "O commit da implementação",
+      "O commit do teste falhando",
+      "O commit do refactor",
+      "Tanto faz a ordem"
+    ],
+    "correta": 1,
+    "explicacao": "O teste falhando (red) vem antes. É isso que prova que o teste testa algo de verdade."
+  }
+]

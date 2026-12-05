@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz PDA</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .pergunta { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    label { display: block; margin: .25rem 0; cursor: pointer; }
+    button { padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Quiz PDA</h1>
+  <p>Revise os temas da Especialização em IA com perguntas rápidas.</p>
+  <button id="novo">Novo quiz</button>
+  <form id="quiz"></form>
+
+  <script>
+    const form = document.getElementById("quiz");
+
+    function el(tag, texto) {
+      const e = document.createElement(tag);
+      if (texto) e.textContent = texto; // textContent: nunca interpreta HTML vindo do banco
+      return e;
+    }
+
+    async function novoQuiz() {
+      const perguntas = await (await fetch("/api/quiz?quantidade=5")).json();
+      form.replaceChildren();
+      perguntas.forEach((p, i) => {
+        const caixa = el("div");
+        caixa.className = "pergunta";
+        caixa.append(el("strong", `${i + 1}. ${p.enunciado}`));
+        p.alternativas.forEach((alt, j) => {
+          const label = el("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = p.id;
+          radio.value = String(j);
+          label.append(radio, " ", alt);
+          caixa.append(label);
+        });
+        form.append(caixa);
+      });
+    }
+
+    document.getElementById("novo").addEventListener("click", novoQuiz);
+    novoQuiz();
+  </script>
+</body>
+</html>
