@@ -74,10 +74,11 @@ export function semResposta(p) {
 /**
  * Monta um quiz com `quantidade` perguntas.
  * @param {Pergunta[]} banco
- * @param {{ quantidade?: number, sortear?: (lista: Pergunta[]) => Pergunta[] }} [opcoes]
+ * @param {{ tema?: string, quantidade?: number, sortear?: (lista: Pergunta[]) => Pergunta[] }} [opcoes]
  */
-export function montarQuiz(banco, { quantidade = 5, sortear = embaralhar } = {}) {
-  return sortear([...banco]).slice(0, quantidade).map(semResposta);
+export function montarQuiz(banco, { tema, quantidade = 5, sortear = embaralhar } = {}) {
+  const candidatas = tema ? banco.filter((p) => p.tema === tema) : [...banco];
+  return sortear(candidatas).slice(0, quantidade).map(semResposta);
 }
 
 /**
