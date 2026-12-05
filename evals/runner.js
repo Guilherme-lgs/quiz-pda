@@ -14,7 +14,7 @@ if (!falso && !process.env.ANTHROPIC_API_KEY) {
 }
 
 const casos = JSON.parse(readFileSync(new URL("./casos.json", import.meta.url), "utf8"));
-const modelo = process.env.MODELO_EVALS ?? process.env.MODELO_PRINCIPAL;
+const modelo = process.env.MODELO_EVALS || process.env.MODELO_PRINCIPAL || undefined;
 const avaliarCaso = criarAvaliador(falso ? modeloDemonstracao() : new Anthropic(), modelo);
 
 console.log(`Rodando ${casos.length} caso(s) ${falso ? "com o MODELO FALSO" : `com ${modelo ?? "o modelo padrão"}`}...\n`);

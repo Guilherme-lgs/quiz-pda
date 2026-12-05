@@ -69,7 +69,10 @@ export function validarPerguntaGerada(saida, { tema, banco }) {
   if (banco.some((p) => normalizar(p.enunciado) === normalizar(saida.enunciado))) {
     return { ok: false, motivo: "pergunta repetida: já existe no banco" };
   }
-  if (pareceInstrucao(saida)) return { ok: false, motivo: "texto parece instrução para o assistente" };
+  // A explicação também é escrita pelo modelo: entra no mesmo filtro (achado do revisor-seguranca-ia).
+  if (pareceInstrucao({ ...saida, alternativas: [...saida.alternativas, saida.explicacao] })) {
+    return { ok: false, motivo: "texto parece instrução para o assistente" };
+  }
 
   // Regra do reference.md da skill (semana 3): a certa não pode ser a única longa.
   const tamanhos = saida.alternativas.map((/** @type {string} */ a) => a.length);
@@ -79,6 +82,15 @@ export function validarPerguntaGerada(saida, { tema, banco }) {
     return { ok: false, motivo: "a alternativa certa é muito mais longa que as outras (entrega a resposta)" };
   }
   return { ok: true };
+}
+
+/**
+ * Erros da API que tentar de novo não resolve: 400 (parâmetro errado), 401/403 (chave),
+ * 404 (modelo que não existe). 429 e 5xx são passageiros e merecem nova tentativa.
+ * @param {any} erro
+ */
+export function ehErroDeConfiguracao(erro) {
+  return [400, 401, 403, 404].includes(erro?.status);
 }
 
 /**
@@ -143,9 +155,18 @@ export function criarAssistente({ anthropic, banco, modelo = MODELO_PADRAO }) {
           output_config: { format: { type: "json_schema", schema: SCHEMA_PERGUNTA } },
         });
         const texto = resposta.content.find((/** @type {any} */ b) => b.type === "text")?.text;
-        return JSON.parse(texto);
+        try {
+          return JSON.parse(texto);
+        } catch {
+          // Não é falha da chamada: é saída fora do formato. Vira motivo de validação.
+          return { __jsonInvalido: true };
+        }
       },
-      validar: (saida) => validarPerguntaGerada(saida, { tema, banco }),
+      validar: (saida) =>
+        saida?.__jsonInvalido
+          ? { ok: false, motivo: "o modelo devolveu JSON inválido" }
+          : validarPerguntaGerada(saida, { tema, banco }),
+      naoRepetir: ehErroDeConfiguracao,
     });
   }
 

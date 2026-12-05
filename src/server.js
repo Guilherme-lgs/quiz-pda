@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { carregarBanco, montarQuiz, corrigir, TEMAS } from "./quiz.js";
 import { criarAssistente } from "./assistente.js";
 import { modeloDemonstracao } from "./modelo-falso.js";
+import { criarLimite } from "./limite.js";
 
 const PORTA = Number(process.env.PORT ?? 3000);
 const LIMITE_CORPO = 10_000; // bytes: respostas de um quiz são pequenas
@@ -16,8 +17,12 @@ const temChave = Boolean(process.env.ANTHROPIC_API_KEY);
 const assistente = criarAssistente({
   anthropic: temChave ? new Anthropic() : modeloDemonstracao(),
   banco,
-  modelo: process.env.MODELO_PRINCIPAL,
+  // "|| undefined": MODELO_PRINCIPAL= vazio no .env vira "" e quebraria toda chamada (achado 2).
+  modelo: process.env.MODELO_PRINCIPAL || undefined,
 });
+
+// Rotas de IA gastam crédito da chave: no máximo 10 pedidos por minuto por IP (achado 1).
+const permitirIA = criarLimite({ maximo: Number(process.env.LIMITE_IA_POR_MINUTO ?? 10), janelaMs: 60_000 });
 
 /** @param {import("node:http").ServerResponse} res @param {number} status @param {unknown} corpo */
 function json(res, status, corpo) {
@@ -49,6 +54,11 @@ const servidor = createServer(async (req, res) => {
       return json(res, 200, { modo: temChave ? "claude" : "demonstracao" });
     }
 
+    const rotaDeIA = req.method === "POST" && ["/api/tutor", "/api/gerar-pergunta"].includes(url.pathname);
+    if (rotaDeIA && !permitirIA(req.socket.remoteAddress ?? "?")) {
+      return json(res, 429, { erro: "Muitos pedidos ao tutor. Espere um minuto e tente de novo." });
+    }
+
     if (req.method === "POST" && url.pathname === "/api/tutor") {
       const { pergunta } = await lerJson(req);
       if (typeof pergunta !== "string" || pergunta.trim() === "") return json(res, 400, { erro: "pergunta vazia" });
@@ -66,7 +76,15 @@ const servidor = createServer(async (req, res) => {
     if (req.method === "POST" && url.pathname === "/api/gerar-pergunta") {
       const { tema, assunto } = await lerJson(req);
       const resultado = await assistente.gerarPergunta({ tema, assunto });
-      return json(res, resultado.ok ? 200 : 422, resultado);
+      if (!("motivo" in resultado)) return json(res, 200, resultado);
+      // O motivo completo fica no log do servidor; o navegador não recebe mensagem crua da API.
+      console.error("gerar-pergunta desistiu:", resultado.motivo);
+      const falhaDaApi = resultado.motivo.includes("chamada ao modelo falhou");
+      return json(res, falhaDaApi ? 502 : 422, {
+        ok: false,
+        tentativas: resultado.tentativas,
+        motivo: falhaDaApi ? "o serviço de IA não respondeu; tente de novo mais tarde" : resultado.motivo,
+      });
     }
 
     if (req.method === "GET" && url.pathname === "/api/quiz") {

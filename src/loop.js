@@ -20,9 +20,11 @@ const MAX_TENTATIVAS_PADRAO = 3; // "regra dos 3 strikes" (convenção da Semana
  * @param {(saida: any) => { ok: boolean, motivo?: string }} opcoes.validar - a regra de
  *   negócio que só você conhece. Roda em código, nunca dentro do prompt.
  * @param {number} [opcoes.maxTentativas]
+ * @param {(erro: any) => boolean} [opcoes.naoRepetir] - erros que NÃO são não-determinismo
+ *   (chave inválida, parâmetro errado): desiste na hora em vez de gastar mais chamadas.
  * @returns {Promise<{ ok: true, resultado: any, tentativas: number } | { ok: false, motivo: string, tentativas: number }>}
  */
-export async function rodarLoop({ chamarModelo, validar, maxTentativas = MAX_TENTATIVAS_PADRAO }) {
+export async function rodarLoop({ chamarModelo, validar, maxTentativas = MAX_TENTATIVAS_PADRAO, naoRepetir = () => false }) {
   let ultimoMotivo = "nenhuma tentativa foi feita";
 
   for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
@@ -31,6 +33,7 @@ export async function rodarLoop({ chamarModelo, validar, maxTentativas = MAX_TEN
       saida = await chamarModelo();
     } catch (erro) {
       ultimoMotivo = `chamada ao modelo falhou: ${erro.message}`;
+      if (naoRepetir(erro)) return desistir(ultimoMotivo, tentativa);
       continue; // não-determinismo inclui a chamada falhar de vez em quando. Tenta de novo.
     }
 
