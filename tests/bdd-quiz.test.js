@@ -26,3 +26,9 @@ test("Cenário 2: aluno envia as respostas e recebe a nota de 0 a 10 com a corre
   );
   assert.match(ctx?.explicacao ?? "", /context rot/);
 });
+
+test("Cenário 3 (limite): aluno pede mais perguntas do que o tema tem e o pedido é recusado", () => {
+  assert.throws(() => montarQuiz(banco, { tema: "testes", quantidade: 5 }), {
+    message: "o tema testes só tem 2 perguntas",
+  });
+});
