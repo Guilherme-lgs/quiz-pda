@@ -78,6 +78,9 @@ export function semResposta(p) {
  */
 export function montarQuiz(banco, { tema, quantidade = 5, sortear = embaralhar } = {}) {
   const candidatas = tema ? banco.filter((p) => p.tema === tema) : [...banco];
+  if (tema && quantidade > candidatas.length) {
+    throw new Error(`o tema ${tema} só tem ${candidatas.length} perguntas`);
+  }
   return sortear(candidatas).slice(0, quantidade).map(semResposta);
 }
 
