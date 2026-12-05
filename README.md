@@ -17,7 +17,8 @@ Precisa de Node.js 22 ou mais novo.
 
 ```bash
 npm install
-npm test      # roda os testes
+npm test      # roda os testes (com cobertura mínima)
+npm run verify  # lint + typecheck + build + test, o mesmo que o CI roda
 npm start     # abre o quiz em http://localhost:3000
 ```
 
@@ -31,6 +32,7 @@ mcp/                  MCP server (stdio) com a tool buscar_perguntas
 scripts/              validar-banco, chamar-mcp (cliente MCP de teste)
 public/index.html     página do quiz
 tests/                testes (node:test)
+.github/workflows/     CI (lint, typecheck, build, test, dependency check)
 docs/entregas/        explicação de cada atividade da especialização
 CLAUDE.md             instruções para o agente (Claude Code)
 ```
@@ -42,3 +44,4 @@ CLAUDE.md             instruções para o agente (Claude Code)
 | 2 | Esqueleto, `CLAUDE.md`, prompt específico | [semana-02.md](docs/entregas/semana-02.md) |
 | 3 | Skill `nova-pergunta-quiz` com progressive disclosure | [semana-03.md](docs/entregas/semana-03.md) |
 | 4 | MCP server `quiz-pda` + red team de prompt injection | [semana-04/](docs/entregas/semana-04/README.md) |
+| 8 | CI com 5 sensores, cobertura mínima, BDD em red/green | [semana-08/](docs/entregas/semana-08/README.md) |
