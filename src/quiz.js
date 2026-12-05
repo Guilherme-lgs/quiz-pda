@@ -82,6 +82,21 @@ export function montarQuiz(banco, { tema, quantidade = 5, sortear = embaralhar }
 }
 
 /**
+ * Corrige as respostas do aluno. Nota de 0 a 10 com 1 casa decimal.
+ * @param {Pergunta[]} banco
+ * @param {Record<string, number>} respostas - { idDaPergunta: índiceEscolhido }
+ */
+export function corrigir(banco, respostas) {
+  const detalhes = Object.entries(respostas).map(([id, escolhida]) => {
+    const p = banco.find((q) => q.id === id);
+    return { id, escolhida, correta: p.correta, acertou: escolhida === p.correta, explicacao: p.explicacao };
+  });
+  const acertos = detalhes.filter((d) => d.acertou).length;
+  const nota = Math.round((acertos / detalhes.length) * 100) / 10;
+  return { acertos, total: detalhes.length, nota, detalhes };
+}
+
+/**
  * Fisher–Yates. Recebe a lista e devolve a mesma lista embaralhada.
  * @template T
  * @param {T[]} lista
