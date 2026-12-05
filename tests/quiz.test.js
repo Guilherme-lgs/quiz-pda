@@ -22,7 +22,7 @@ test("validarPergunta aceita uma pergunta bem formada", () => {
 
 test("validarPergunta recusa alternativas repetidas", () => {
   const resultado = validarPergunta({ ...valida, alternativas: ["A", "a", "B", "C"] });
-  assert.equal(typeof resultado, "object");
+  assert.deepEqual(resultado, { ok: false, motivo: "alternativas repetidas" });
 });
 
 test("validarPergunta recusa índice da correta fora de 0..3", () => {
